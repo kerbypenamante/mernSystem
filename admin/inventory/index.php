@@ -17,7 +17,7 @@ if (is_post()) {
     } else {
         try {
             $pdo->beginTransaction();
-            $s = $pdo->prepare('SELECT name, quantity FROM products WHERE id = ? AND is_deleted = 0 FOR UPDATE');
+            $s = $pdo->prepare('SELECT name, quantity, low_stock_threshold FROM products WHERE id = ? AND is_deleted = 0 FOR UPDATE');
             $s->execute([$pid]);
             $p = $s->fetch();
             if (!$p) {
@@ -29,6 +29,14 @@ if (is_post()) {
             $pdo->prepare('UPDATE products SET quantity = ? WHERE id = ?')->execute([(int)$newQty, $pid]);
             $pdo->prepare('INSERT INTO inventory_logs (product_id, previous_quantity, new_quantity, user_id, reason) VALUES (?,?,?,?,?)')
                 ->execute([$pid, $p['quantity'], (int)$newQty, $_SESSION['user_id'], $reason]);
+            if ((int)$p['quantity'] > (int)$p['low_stock_threshold'] && (int)$newQty <= (int)$p['low_stock_threshold']) {
+                notify_roles(
+                    ['admin', 'staff'],
+                    'Low-stock alert',
+                    $p['name'] . ' is now at ' . (int)$newQty . ' units, at or below its alert level of ' . (int)$p['low_stock_threshold'] . '.',
+                    'admin/inventory/index.php?low=1'
+                );
+            }
             $pdo->commit();
             audit('Inventory Adjusted', '"' . $p['name'] . '" (#' . $pid . ') ' . $p['quantity'] . ' to ' . (int)$newQty . '. Reason: ' . $reason);
             flash('success', 'Stock updated for ' . $p['name'] . '.');

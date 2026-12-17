@@ -70,7 +70,10 @@ if (is_post()) {
       $errors[] = 'You already have a verification record waiting for review.';
     }
     if (!$errors) {
+      $pdo->beginTransaction();
       $pdo->prepare('INSERT INTO verification_records (user_id, verification_type, status, customer_note) VALUES (?,?,"pending_review",?)')->execute([$uid, $type, $note ?: null]);
+      notify_roles(['admin'], 'New mock verification', ($_SESSION['name'] ?? 'A customer') . ' submitted ' . $type . '.', 'admin/verification/index.php');
+      $pdo->commit();
       audit('Verification Submitted', 'Customer submitted mock verification: ' . $type);
       flash('success', 'Mock verification submitted for review.');
       redirect_back();
@@ -81,6 +84,7 @@ if (is_post()) {
 $st = $pdo->prepare('SELECT u.full_name, u.email, u.role, u.created_at, u.last_login, c.phone, c.address FROM users u LEFT JOIN customers c ON c.user_id = u.id WHERE u.id = ?');
 $st->execute([$uid]);
 $me = $st->fetch();
+$vers = [];
 if ($isCustomer) {
   $v = $pdo->prepare('SELECT * FROM verification_records WHERE user_id = ? ORDER BY id DESC');
   $v->execute([$uid]);

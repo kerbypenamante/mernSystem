@@ -21,7 +21,20 @@ if (is_post()) {
       $errors[] = 'Remarks are too long.';
     }
     if (!$errors) {
+      $recordSt = $pdo->prepare('SELECT user_id, verification_type, status FROM verification_records WHERE id = ?');
+      $recordSt->execute([$id]);
+      $record = $recordSt->fetch();
+      if (!$record) {
+        $errors[] = 'Verification record not found.';
+      }
+    }
+    if (!$errors) {
+      $pdo->beginTransaction();
       $pdo->prepare('UPDATE verification_records SET status = ?, remarks = ?, reviewer_id = ?, reviewed_at = NOW() WHERE id = ?')->execute([$status, $remarks ?: null, $_SESSION['user_id'], $id]);
+      if ($status !== $record['status']) {
+        create_notification((int)$record['user_id'], 'Verification status updated', 'Your ' . $record['verification_type'] . ' status is now ' . label($status) . '.', 'profile.php');
+      }
+      $pdo->commit();
       audit('Verification Reviewed', 'Verification record #' . $id . ' set to ' . $status . '.');
       flash('success', 'Verification record updated.');
       redirect_back();
@@ -43,8 +56,11 @@ if (is_post()) {
     }
     if (!$errors) {
       $rev = in_array($status, ['verified', 'rejected'], true);
+      $pdo->beginTransaction();
       $pdo->prepare('INSERT INTO verification_records (user_id, verification_type, status, reviewer_id, reviewed_at, remarks) VALUES (?,?,?,?,?,?)')
         ->execute([$uid, $type, $status, $rev ? $_SESSION['user_id'] : null, $rev ? date('Y-m-d H:i:s') : null, input('remarks') ?: null]);
+      create_notification($uid, 'Mock verification record added', 'An administrator added a ' . $type . ' record with status ' . label($status) . '.', 'profile.php');
+      $pdo->commit();
       audit('Verification Created', 'Mock verification record created for user #' . $uid . '.');
       flash('success', 'Record added.');
       redirect_back();

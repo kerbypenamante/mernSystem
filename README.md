@@ -17,6 +17,13 @@ It simulates a Nerf blaster catalog, customer accounts, order requests, inventor
 7. Pages load Bootstrap, Bootstrap Icons and Chart.js from a CDN, so you need an internet connection for the styling.
 8. Open VS Code on the folder for editing. Make sure `uploads/products/` is writable (default on Windows).
 
+For an existing database, import `database/migrations/001_notifications.sql` once after updating the application. New database imports already include the notifications table.
+
+## REST API
+
+The application also exposes JSON REST endpoints under `/nerfgun-management-system/api`, organized into Models, Controllers, and a Router.
+See [api/README.md](api/README.md) for the architecture, endpoints, and request examples.
+
 ### Sample accounts
 | Role | Email | Password |
 |---|---|---|
@@ -37,7 +44,7 @@ admin/       dashboard, products, categories, customers, orders, inventory,
 staff/       dashboard + products/inventory/orders (reuse the admin pages, restricted by role)
 customer/    dashboard, catalog, product (order form), orders, order_view
 profile.php  profile + password change + mock verification (all roles)
-database/    nerfgun_management_db.sql      docs/ERD.md
+database/    nerfgun_management_db.sql, migrations/      docs/ERD.md
 uploads/products/   validated images (script execution blocked by .htaccess)
 ```
 

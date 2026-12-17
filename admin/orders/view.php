@@ -34,6 +34,9 @@ if (is_post()) {
     $pdo->beginTransaction();
     $pdo->prepare('UPDATE orders SET status = ?, admin_notes = ?, rejection_reason = ?, reviewed_by = ? WHERE id = ?')
       ->execute([$new, $notes ?: null, $new === 'rejected' ? $reason : null, $_SESSION['user_id'], $id]);
+    if ($new !== $o['status']) {
+      create_notification((int)$o['user_id'], 'Order status updated', $o['order_number'] . ' is now ' . label($new) . '.', 'customer/order_view.php?id=' . $id);
+    }
     $pdo->commit();
     if ($new !== $o['status']) {
       audit('Order Status Changed', 'Order ' . $o['order_number'] . ': ' . $o['status'] . ' to ' . $new . '.');

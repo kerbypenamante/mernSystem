@@ -38,6 +38,7 @@ if (is_post()) {
       $pdo->prepare('INSERT INTO orders (order_number, user_id, customer_notes) VALUES (?,?,?)')->execute([$num, $uid, $notes]);
       $oid = (int)$pdo->lastInsertId();
       $pdo->prepare('INSERT INTO order_details (order_id, product_id, quantity, unit_price) VALUES (?,?,?,?)')->execute([$oid, $id, (int)$qty, $p['price']]);
+      notify_roles(['admin', 'staff'], 'New order request', $num . ' from ' . ($_SESSION['name'] ?? 'Customer') . '.', 'admin/orders/view.php?id=' . $oid);
       $pdo->commit();   // note: inventory is NOT deducted automatically
       audit('Order Submitted', 'Order request ' . $num . ' submitted for product #' . $id . ' x' . (int)$qty . '.');
       flash('success', 'Request ' . $num . ' submitted. Status: Pending.');

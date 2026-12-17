@@ -151,6 +151,19 @@ CREATE TABLE login_attempts (
   KEY idx_la_ip (ip_address, attempted_at)
 ) ENGINE=InnoDB;
 
+-- 11. notifications: role-targeted in-app updates for each user
+CREATE TABLE notifications (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  message VARCHAR(255) NOT NULL,
+  link VARCHAR(255) NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_notifications_user_read_created (user_id, is_read, created_at),
+  CONSTRAINT fk_notifications_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- Audit logs cannot be edited or deleted, even by a bug in the application.
 DELIMITER $$
 CREATE TRIGGER trg_audit_no_update BEFORE UPDATE ON audit_logs FOR EACH ROW

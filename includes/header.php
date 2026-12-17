@@ -4,6 +4,8 @@ require_once __DIR__ . '/menu.php';
 $user = current_user();
 $pageTitle = $pageTitle ?? APP_NAME;
 $script = ltrim(substr($_SERVER['SCRIPT_NAME'], strlen(BASE_URL)), '/');
+$unreadNotifications = notification_count((int)$user['id']);
+$recentNotifications = recent_notifications((int)$user['id']);
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,7 +31,31 @@ $script = ltrim(substr($_SERVER['SCRIPT_NAME'], strlen(BASE_URL)), '/');
   <header class="topbar no-print">
     <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" aria-label="Toggle menu"><i class="bi bi-list"></i></button>
     <h1 class="page-title"><?= e($pageTitle) ?></h1>
-    <div class="dropdown ms-auto">
+    <div class="dropdown ms-auto me-2">
+      <button class="btn btn-light notification-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+        <?php if ($unreadNotifications > 0): ?><span class="notification-count"><?= $unreadNotifications > 99 ? '99+' : $unreadNotifications ?></span><?php endif; ?>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end notification-menu">
+        <div class="notification-menu-head">
+          <strong>Notifications</strong>
+          <?php if ($unreadNotifications > 0): ?><span class="badge bg-primary"><?= $unreadNotifications ?> new</span><?php endif; ?>
+        </div>
+        <?php foreach ($recentNotifications as $notification): ?>
+          <form method="post" action="<?= e(url('notifications.php')) ?>" class="notification-form">
+            <?= csrf_field() ?><input type="hidden" name="action" value="open"><input type="hidden" name="notification_id" value="<?= (int)$notification['id'] ?>">
+            <button class="dropdown-item notification-item<?= !$notification['is_read'] ? ' unread' : '' ?>">
+              <span class="notification-title"><?= e($notification['title']) ?></span>
+              <span class="notification-message"><?= e($notification['message']) ?></span>
+              <span class="notification-time"><?= e(date('M j, g:i a', strtotime($notification['created_at']))) ?></span>
+            </button>
+          </form>
+        <?php endforeach; ?>
+        <?php if (!$recentNotifications): ?><div class="notification-empty">You're all caught up.</div><?php endif; ?>
+        <a class="dropdown-item notification-all" href="<?= e(url('notifications.php')) ?>">View all notifications</a>
+      </div>
+    </div>
+    <div class="dropdown">
       <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> <?= e($user['name'] ?? '') ?> <?= isset($user['role']) ? badge($user['role']) : '' ?></button>
       <ul class="dropdown-menu dropdown-menu-end">
         <li><a class="dropdown-item" href="<?= e(url('profile.php')) ?>"><i class="bi bi-person"></i> My profile</a></li>

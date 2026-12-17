@@ -67,6 +67,41 @@ function badge(string $status): string
 }
 function order_statuses(): array { return ['pending', 'under_review', 'approved_for_simulation', 'rejected', 'cancelled']; }
 
+/* ---------- In-app notifications ---------- */
+function create_notification(int $userId, string $title, string $message, ?string $link = null): void
+{
+    db()->prepare('INSERT INTO notifications (user_id, title, message, link) VALUES (?,?,?,?)')
+        ->execute([$userId, mb_substr($title, 0, 120), mb_substr($message, 0, 255), $link]);
+}
+function notify_roles(array $roles, string $title, string $message, ?string $link = null): void
+{
+    $roles = array_values(array_unique($roles));
+    if (!$roles) {
+        return;
+    }
+    $placeholders = implode(',', array_fill(0, count($roles), '?'));
+    $st = db()->prepare("SELECT id FROM users WHERE status = 'active' AND role IN ($placeholders)");
+    $st->execute($roles);
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $userId) {
+        create_notification((int)$userId, $title, $message, $link);
+    }
+}
+function notification_count(int $userId): int
+{
+    $st = db()->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0');
+    $st->execute([$userId]);
+    return (int)$st->fetchColumn();
+}
+function recent_notifications(int $userId, int $limit = 5): array
+{
+    $limit = max(1, min(20, $limit));
+    $st = db()->prepare('SELECT id, title, message, link, is_read, created_at FROM notifications WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?');
+    $st->bindValue(1, $userId, PDO::PARAM_INT);
+    $st->bindValue(2, $limit, PDO::PARAM_INT);
+    $st->execute();
+    return $st->fetchAll();
+}
+
 /* ---------- Pagination ---------- */
 function paginate(int $total, int $perPage = 10): array
 {
