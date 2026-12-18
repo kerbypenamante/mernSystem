@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.log
+/mern/server/uploads/products/*
+!/mern/server/uploads/products/.gitkeep
+/mern/server/uploads/categories/*
+!/mern/server/uploads/categories/.gitkeep

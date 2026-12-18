@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#343943"/>
+      <stop offset="1" stop-color="#171a20"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9a61"/>
+      <stop offset="1" stop-color="#d94b2c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="28" fill="url(#bg)"/>
+  <circle cx="320" cy="228" r="152" fill="#ffffff" opacity=".035"/>
+  <g transform="translate(94 105)">
+    <path d="M75 143h94l26-37h152l28 37h67c19 0 34 15 34 34v50c0 18-15 33-34 33h-91l-29 28h-68l-25-28H75c-20 0-36-16-36-36v-45c0-20 16-36 36-36Z" fill="url(#body)" stroke="#ffbf91" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M346 106h75l30 37h-77zM84 160h101v50H84z" fill="#222630" stroke="#f1a47d" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M216 136h91v55h-91zM198 212h111v24H198z" fill="#292d37"/>
+    <path d="M242 259h72l-18 83c-3 13-15 22-28 22h-20c-11 0-20-8-20-19v-40z" fill="#252a33" stroke="#9097a3" stroke-width="7" stroke-linejoin="round"/>
+    <circle cx="366" cy="201" r="23" fill="#20242c" stroke="#ffc196" stroke-width="8"/>
+    <path d="M76 171h95M76 189h95M339 224h55" stroke="#ffc196" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <text x="320" y="431" fill="#b9bbc4" font-family="Arial, sans-serif" font-size="21" text-anchor="middle" letter-spacing="3">NO IMAGE AVAILABLE</text>
+</svg>
