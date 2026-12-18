@@ -23,8 +23,4 @@ Open `http://localhost:5173`.
 
 ## Sample accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Administrator | admin@nerfshop.test | Admin@123 |
-| Staff | staff@nerfshop.test | Staff@123 |
-| Customer | customer@nerfshop.test | Customer@123 |
+Set `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD`, and `SEED_CUSTOMER_PASSWORD` in `mern/server/.env` before seeding. The generated accounts use `admin@nerfshop.test`, `staff@nerfshop.test`, and `customer@nerfshop.test`; passwords are not stored in source code.

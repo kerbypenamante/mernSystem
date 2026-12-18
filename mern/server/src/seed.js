@@ -3,14 +3,34 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { User, Category, Product, Order, InventoryLog, AuditLog, Verification } from './models.js';
 
+const seedPassword = (name) => {
+  const password = process.env[name];
+  if (!password) {
+    throw new Error(`${name} is required to seed accounts.`);
+  }
+  if (
+    password.length < 12 ||
+    !/[A-Z]/.test(password) ||
+    !/[a-z]/.test(password) ||
+    !/[0-9]/.test(password) ||
+    !/[^A-Za-z0-9]/.test(password)
+  ) {
+    throw new Error(`${name} must contain 12+ characters, upper/lowercase, a number and a symbol.`);
+  }
+  return password;
+};
+const adminPassword = seedPassword('SEED_ADMIN_PASSWORD');
+const staffPassword = seedPassword('SEED_STAFF_PASSWORD');
+const customerPassword = seedPassword('SEED_CUSTOMER_PASSWORD');
+
 await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/nerfops');
 await Promise.all([User.deleteMany({}), Category.deleteMany({}), Product.deleteMany({}), Order.deleteMany({}), InventoryLog.deleteMany({}), AuditLog.deleteMany({}), Verification.deleteMany({})]);
 
 const users = await User.create([
-  { role: 'admin', fullName: 'System Administrator', email: 'admin@nerfshop.test', passwordHash: await bcrypt.hash('Admin@123', 12), status: 'active' },
-  { role: 'staff', fullName: 'Sam Staff', email: 'staff@nerfshop.test', passwordHash: await bcrypt.hash('Staff@123', 12), status: 'active' },
-  { role: 'customer', fullName: 'Carlos Cruz', email: 'customer@nerfshop.test', passwordHash: await bcrypt.hash('Customer@123', 12), status: 'active', phone: '0917-000-0001', address: 'Quezon City, Metro Manila' },
-  { role: 'customer', fullName: 'Maria Santos', email: 'maria@nerfshop.test', passwordHash: await bcrypt.hash('Customer@123', 12), status: 'active', phone: '0917-000-0002', address: 'Pasig City, Metro Manila' }
+  { role: 'admin', fullName: 'System Administrator', email: 'admin@nerfshop.test', passwordHash: await bcrypt.hash(adminPassword, 12), status: 'active' },
+  { role: 'staff', fullName: 'Sam Staff', email: 'staff@nerfshop.test', passwordHash: await bcrypt.hash(staffPassword, 12), status: 'active' },
+  { role: 'customer', fullName: 'Carlos Cruz', email: 'customer@nerfshop.test', passwordHash: await bcrypt.hash(customerPassword, 12), status: 'active', phone: '0917-000-0001', address: 'Quezon City, Metro Manila' },
+  { role: 'customer', fullName: 'Maria Santos', email: 'maria@nerfshop.test', passwordHash: await bcrypt.hash(customerPassword, 12), status: 'active', phone: '0917-000-0002', address: 'Pasig City, Metro Manila' }
 ]);
 const categories = await Category.create([
   { name: 'Blasters', description: 'Standard foam dart blasters' },
