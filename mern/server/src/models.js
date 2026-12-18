@@ -29,7 +29,16 @@ export const User = mongoose.model(
       address: String,
       lastLogin: Date,
     },
-    baseOptions,
+    {
+      ...baseOptions,
+      toJSON: {
+        transform(_document, returned) {
+          delete returned.passwordHash;
+          delete returned.__v;
+          return returned;
+        },
+      },
+    },
   ),
 );
 
